@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Calculator Pro - Advanced Academic Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Dark mode styles */
+        .dark {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        .dark .bg-white {
+            background-color: #1e293b !important;
+        }
+        
+        .dark .bg-gray-50 {
+            background-color: #0f172a !important;
+        }
+        
+        .dark .text-gray-800 {
+            color: #e2e8f0 !important;
+        }
+        
+        .dark .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+        
+        .dark .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+        
+        .dark .text-gray-500 {
+            color: #64748b !important;
+        }
+        
+        .dark .border-gray-300 {
+            border-color: #475569 !important;
+        }
+        
+        .dark .border-gray-100 {
+            border-color: #334155 !important;
+        }
+        
+        .dark .bg-gray-100 {
+            background-color: #1e293b !important;
+        }
+        
+        .dark .hover\:bg-gray-50:hover {
+            background-color: #334155 !important;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .card-shadow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .summary-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .summary-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .toast {
+            animation: slideInRight 0.3s ease-out, fadeOut 0.3s ease-in 2.7s;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        .pulse-update {
+            animation: pulse 0.6s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-1px);
+        }
+        
+        .btn-hover:active {
+            transform: translateY(0);
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .dark ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen transition-colors duration-300">
+    <!-- Header with Theme Toggle -->
+    <header class="gradient-bg text-white rounded-b-2xl p-6 mb-8 card-shadow relative">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold">CGPA Calculator Pro</h1>
+                    <p class="text-purple-100 mt-1">Advanced Academic Performance Tracker</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="exportData()" class="btn-hover bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                    <button onclick="document.getElementById('importFile').click()" class="btn-hover bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg">
+                        <i class="fas fa-upload mr-2"></i>Import
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+                    <button onclick="toggleDarkMode()" class="btn-hover bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <div class="container mx-auto px-4 max-w-7xl">
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-xl p-2 mb-8 card-shadow">
+            <div class="flex flex-wrap">
+                <button onclick="switchTab('dashboard')" id="dashboardTab" class="tab-btn flex-1 min-w-[120px] py-3 px-4 rounded-lg font-medium transition-all tab-active">
+                    <i class="fas fa-chart-line mr-2"></i>Dashboard
+                </button>
+                <button onclick="switchTab('semesters')" id="semestersTab" class="tab-btn flex-1 min-w-[120px] py-3 px-4 rounded-lg font-medium transition-all">
+                    <i class="fas fa-graduation-cap mr-2"></i>Semesters
+                </button>
+                <button onclick="switchTab('analytics')" id="analyticsTab" class="tab-btn flex-1 min-w-[120px] py-3 px-4 rounded-lg font-medium transition-all">
+                    <i class="fas fa-chart-pie mr-2"></i>Analytics
+                </button>
+                <button onclick="switchTab('planner')" id="plannerTab" class="tab-btn flex-1 min-w-[120px] py-3 px-4 rounded-lg font-medium transition-all">
+                    <i class="fas fa-bullseye mr-2"></i>Planner
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardContent" class="tab-content">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl p-6 card-shadow summary-card border-l-4 border-blue-500">
+                    <h3 class="text-gray-500 text-sm font-medium uppercase">Total Credits</h3>
+                    <p id="totalCredits" class="text-3xl font-bold text-gray-800 mt-2">0</p>
+                    <div class="mt-2 text-sm text-gray-600">
+                        <span id="semestersCount">0</span> semesters
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 card-shadow summary-card border-l-4 border-green-500">
+                    <h3 class="text-gray-500 text-sm font-medium uppercase">Current CGPA</h3>
+                    <p id="currentCGPA" class="text-3xl font-bold text-gray-800 mt-2">0.00</p>
+                    <div class="mt-2">
+                        <svg class="progress-ring" width="40" height="40">
+                            <circle class="progress-ring-circle" stroke="#10b981" stroke-width="3" fill="transparent" r="18" cx="20" cy="20" stroke-dasharray="113" stroke-dashoffset="113" id="cgpaProgress"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 card-shadow summary-card border-l-4 border-purple-500">
+                    <h3 class="text-gray-500 text-sm font-medium uppercase">Average SGPA</h3>
+                    <p id="averageSGPA" class="text-3xl font-bold text-gray-800 mt-2">0.00</p>
+                    <div class="mt-2 text-sm text-gray-600">
+                        Last semester: <span id="lastSGPA">0.00</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 card-shadow summary-card border-l-4 border-orange-500">
+                    <h3 class="text-gray-500 text-sm font-medium uppercase">Target CGPA</h3>
+                    <p id="targetCGPA" class="text-3xl font-bold text-gray-800 mt-2">8.00</p>
+                    <div class="mt-2 text-sm text-gray-600">
+                        Gap: <span id="targetGap">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">Quick Actions</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="addNewSemester()" class="btn-hover bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-lg font-medium">
+                            <i class="fas fa-plus mr-2"></i>Add Semester
+                        </button>
+                        <button onclick="switchTab('planner')" class="btn-hover bg-gradient-to-r from-green-500 to-teal-600 text-white py-3 rounded-lg font-medium">
+                            <i class="fas fa-calculator mr-2"></i>Plan CGPA
+                        </button>
+                        <button onclick="switchTab('analytics')" class="btn-hover bg-gradient-to-r from-orange-500 to-red-600 text-white py-3 rounded-lg font-medium">
+                            <i class="fas fa-chart-bar mr-2"></i>View Analytics
+                        </button>
+                        <button onclick="clearAllData()" class="btn-hover bg-gradient-to-r from-gray-500 to-gray-700 text-white py-3 rounded-lg font-medium">
+                            <i class="fas fa-trash mr-2"></i>Clear Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Performance -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">Recent Performance</h2>
+                    <canvas id="performanceChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Semesters Tab -->
+        <div id="semestersContent" class="tab-content hidden">
+            <div class="bg-white rounded-xl p-6 card-shadow mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Academic Semesters</h2>
+                    <button onclick="addNewSemester()" class="btn-hover gradient-bg text-white px-6 py-2 rounded-lg font-medium">
+                        <i class="fas fa-plus mr-2"></i>Add New Semester
+                    </button>
+                </div>
+                <div id="semestersList" class="space-y-4">
+                    <!-- Semesters will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analyticsContent" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">Grade Distribution</h2>
+                    <canvas id="gradeDistributionChart" width="400" height="300"></canvas>
+                </div>
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">CGPA Trend</h2>
+                    <canvas id="cpgaTrendChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Planner Tab -->
+        <div id="plannerContent" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">Target CGPA Calculator</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Target CGPA</label>
+                            <input type="number" id="targetCGPAInput" step="0.01" min="0" max="10" value="8.00" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Remaining Semesters</label>
+                            <input type="number" id="remainingSemesters" min="1" max="10" value="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Credits per Semester</label>
+                            <input type="number" id="creditsPerSemester" min="1" max="30" value="20" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <button onclick="calculateTargetPlan()" class="w-full gradient-bg text-white py-3 rounded-lg font-medium btn-hover">
+                            <i class="fas fa-calculator mr-2"></i>Calculate Required Performance
+                        </button>
+                    </div>
+                    <div id="targetPlanResult" class="mt-6 p-4 bg-blue-50 rounded-lg hidden">
+                        <!-- Results will be shown here -->
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">What-If Analysis</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Current Semester SGPA</label>
+                            <input type="number" id="whatIfSGPA" step="0.01" min="0" max="10" value="8.00" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        <button onclick="calculateWhatIf()" class="w-full gradient-bg text-white py-3 rounded-lg font-medium btn-hover">
+                            <i class="fas fa-chart-line mr-2"></i>Calculate Impact
+                        </button>
+                    </div>
+                    <div id="whatIfResult" class="mt-6 p-4 bg-green-50 rounded-lg hidden">
+                        <!-- Results will be shown here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Modal -->
+    <div id="subjectModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">Add/Edit Subjects</h3>
+            <form id="subjectForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Subject Name</label>
+                    <input type="text" id="subjectName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g. Data Structures">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Credits</label>
+                    <input type="number" id="subjectCredits" min="1" max="10" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g. 4">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Grade</label>
+                    <select id="subjectGrade" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <option value="">Select Grade</option>
+                        <option value="10">O (10)</option>
+                        <option value="9">A+ (9)</option>
+                        <option value="8">A (8)</option>
+                        <option value="7">B+ (7)</option>
+                        <option value="6">B (6)</option>
+                        <option value="5">C (5)</option>
+                        <option value="0">RA (0)</option>
+                    </select>
+                </div>
+                <input type="hidden" id="editIndex">
+                <input type="hidden" id="semesterIndex">
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 gradient-bg text-white py-3 rounded-lg font-medium btn-hover">Add Subject</button>
+                    <button type="button" onclick="closeSubjectModal()" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-medium btn-hover">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Grade mapping
+        const gradePoints = {
+            "10": "O",
+            "9": "A+",
+            "8": "A",
+            "7": "B+",
+            "6": "B",
+            "5": "C",
+            "0": "RA"
+        };
+
+        // Global data structure
+        let academicData = {
+            semesters: [],
+            targetCGPA: 8.00,
+            darkMode: false
+        };
+
+        // Chart instances
+        let performanceChart = null;
+        let gradeDistributionChart = null;
+        let cpgaTrendChart = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDataFromStorage();
+            initializeCharts();
+            updateDashboard();
+            renderSemesters();
+            updateAnalytics();
+            applyTheme();
+        });
+
+        // Local storage functions
+        function saveDataToStorage() {
+            localStorage.setItem('cgpaCalculatorData', JSON.stringify(academicData));
+        }
+
+        function loadDataFromStorage() {
+            const stored = localStorage.getItem('cgpaCalculatorData');
+            if (stored) {
+                academicData = JSON.parse(stored);
+            } else {
+                // Initialize with sample data
+                academicData = {
+                    semesters: [
+                        {
+                            name: "Semester 1",
+                            subjects: [
+                                { name: "Mathematics I", credits: 4, grade: 9 },
+                                { name: "Physics", credits: 3, grade: 8 },
+                                { name: "Programming", credits: 4, grade: 10 }
+                            ]
+                        },
+                        {
+                            name: "Semester 2",
+                            subjects: [
+                                { name: "Mathematics II", credits: 4, grade: 8 },
+                                { name: "Chemistry", credits: 3, grade: 7 },
+                                { name: "Data Structures", credits: 4, grade: 9 }
+                            ]
+                        }
+                    ],
+                    targetCGPA: 8.00,
+                    darkMode: false
+                };
+                saveDataToStorage();
+            }
+        }
+
+        // Theme management
+        function toggleDarkMode() {
+            academicData.darkMode = !academicData.darkMode;
+            applyTheme();
+            saveDataToStorage();
+        }
+
+        function applyTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (academicData.darkMode) {
+                body.classList.add('dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                body.classList.remove('dark');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                tab.classList.remove('tab-active');
+            });
+            
+            // Show selected content and activate tab
+            document.getElementById(tabName + 'Content').classList.remove('hidden');
+            document.getElementById(tabName + 'Tab').classList.add('tab-active');
+            
+            // Update charts when switching to analytics
+            if (tabName === 'analytics') {
+                updateAnalytics();
+            }
+        }
+
+        // Toast notification
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === "success" ? "bg-green-500" : type === "error" ? "bg-red-500" : "bg-blue-500";
+            toast.className = `toast ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'info'}-circle mr-2"></i>${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Calculate SGPA for a semester
+        function calculateSGPA(subjects) {
+            let totalCredits = 0;
+            let totalPoints = 0;
+
+            subjects.forEach(subject => {
+                totalCredits += subject.credits;
+                totalPoints += (subject.credits * subject.grade);
+            });
+
+            return totalCredits > 0 ? (totalPoints / totalCredits) : 0;
+        }
+
+        // Calculate overall CGPA
+        function calculateCGPA() {
+            let totalCredits = 0;
+            let totalPoints = 0;
+
+            academicData.semesters.forEach(semester => {
+                semester.subjects.forEach(subject => {
+                    totalCredits += subject.credits;
+                    totalPoints += (subject.credits * subject.grade);
+                });
+            });
+
+            return totalCredits > 0 ? (totalPoints / totalCredits) : 0;
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            let totalCredits = 0;
+            let totalPoints = 0;
+            let sgpas = [];
+
+            academicData.semesters.forEach(semester => {
+                const sgpa = calculateSGPA(semester.subjects);
+                sgpas.push(sgpa);
+                
+                semester.subjects.forEach(subject => {
+                    totalCredits += subject.credits;
+                    totalPoints += (subject.credits * subject.grade);
+                });
+            });
+
+            const cgpa = totalCredits > 0 ? (totalPoints / totalCredits) : 0;
+            const avgSGPA = sgpas.length > 0 ? (sgpas.reduce((a, b) => a + b, 0) / sgpas.length) : 0;
+            const lastSGPA = sgpas.length > 0 ? sgpas[sgpas.length - 1] : 0;
+            const targetGap = academicData.targetCGPA - cgpa;
+
+            // Update UI with animation
+            animateValue('totalCredits', 0, totalCredits, 500);
+            animateValue('currentCGPA', 0, cgpa, 500, true);
+            animateValue('averageSGPA', 0, avgSGPA, 500, true);
+            animateValue('lastSGPA', 0, lastSGPA, 500, true);
+            animateValue('targetCGPA', 0, academicData.targetCGPA, 500, true);
+            animateValue('targetGap', 0, Math.abs(targetGap), 500, true);
+            animateValue('semestersCount', 0, academicData.semesters.length, 500);
+
+            // Update progress ring
+            const progressRing = document.getElementById('cgpaProgress');
+            const circumference = 2 * Math.PI * 18;
+            const offset = circumference - (cgpa / 10) * circumference;
+            progressRing.style.strokeDashoffset = offset;
+
+            // Update performance chart
+            updatePerformanceChart(sgpas);
+        }
+
+        // Animate value changes
+        function animateValue(elementId, start, end, duration, isDecimal = false) {
+            const element = document.getElementById(elementId);
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = start + (end - start) * progress;
+                
+                element.textContent = isDecimal ? current.toFixed(2) : Math.round(current);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Performance chart
+            const perfCtx = document.getElementById('performanceChart').getContext('2d');
+            performanceChart = new Chart(perfCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'SGPA',
+                        data: [],
+                        borderColor: 'rgb(102, 126, 234)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update performance chart
+        function updatePerformanceChart(sgpas) {
+            if (performanceChart) {
+                performanceChart.data.labels = academicData.semesters.map((s, i) => `Sem ${i + 1}`);
+                performanceChart.data.datasets[0].data = sgpas;
+                performanceChart.update();
+            }
+        }
+
+        // Update analytics
+        function updateAnalytics() {
+            // Grade distribution
+            const gradeCounts = { "O": 0, "A+": 0, "A": 0, "B+": 0, "B": 0, "C": 0, "RA": 0 };
+            
+            academicData.semesters.forEach(semester => {
+                semester.subjects.forEach(subject => {
+                    const grade = gradePoints[subject.grade];
+                    gradeCounts[grade]++;
+                });
+            });
+
+            // Update grade distribution chart
+            const gradeCtx = document.getElementById('gradeDistributionChart').getContext('2d');
+            if (gradeDistributionChart) {
+                gradeDistributionChart.destroy();
+            }
+            
+            gradeDistributionChart = new Chart(gradeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(gradeCounts),
+                    datasets: [{
+                        data: Object.values(gradeCounts),
+                        backgroundColor: [
+                            '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#6b7280', '#000000'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // CGPA trend
+            const cgpas = [];
+            let cumulativeCredits = 0;
+            let cumulativePoints = 0;
+
+            academicData.semesters.forEach(semester => {
+                semester.subjects.forEach(subject => {
+                    cumulativeCredits += subject.credits;
+                    cumulativePoints += (subject.credits * subject.grade);
+                });
+                cgpas.push(cumulativeCredits > 0 ? (cumulativePoints / cumulativeCredits) : 0);
+            });
+
+            const trendCtx = document.getElementById('cpgaTrendChart').getContext('2d');
+            if (cpgaTrendChart) {
+                cpgaTrendChart.destroy();
+            }
+
+            cpgaTrendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: academicData.semesters.map((s, i) => `Sem ${i + 1}`),
+                    datasets: [{
+                        label: 'Cumulative CGPA',
+                        data: cgpas,
+                        borderColor: 'rgb(147, 51, 234)',
+                        backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render semesters
+        function renderSemesters() {
+            const container = document.getElementById('semestersList');
+            container.innerHTML = '';
+
+            academicData.semesters.forEach((semester, semIndex) => {
+                const sgpa = calculateSGPA(semester.subjects);
+                const semesterDiv = document.createElement('div');
+                semesterDiv.className = 'border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow';
+                semesterDiv.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-semibold text-gray-800">${semester.name}</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">
+                                SGPA: ${sgpa.toFixed(2)}
+                            </span>
+                            <button onclick="deleteSemester(${semIndex})" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-sm text-gray-600 mb-2">Subjects (${semester.subjects.length})</div>
+                        <div class="space-y-1">
+                            ${semester.subjects.map(subject => `
+                                <div class="flex justify-between text-sm">
+                                    <span>${subject.name}</span>
+                                    <span>${subject.credits} credits - ${gradePoints[subject.grade]} (${subject.grade})</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="openSubjectModal(${semIndex})" class="flex-1 bg-blue-500 text-white py-2 rounded-lg text-sm btn-hover">
+                            <i class="fas fa-plus mr-1"></i>Add Subject
+                        </button>
+                        <button onclick="editSemester(${semIndex})" class="flex-1 bg-gray-500 text-white py-2 rounded-lg text-sm btn-hover">
+                            <i class="fas fa-edit mr-1"></i>Edit
+                        </button>
+                    </div>
+                `;
+                container.appendChild(semesterDiv);
+            });
+        }
+
+        // Add new semester
+        function addNewSemester() {
+            const semesterName = prompt("Enter semester name (e.g., Semester 3):");
+            if (semesterName) {
+                academicData.semesters.push({
+                    name: semesterName,
+                    subjects: []
+                });
+                saveDataToStorage();
+                renderSemesters();
+                updateDashboard();
+                showToast("Semester added successfully!");
+            }
+        }
+
+        // Delete semester
+        function deleteSemester(index) {
+            if (confirm("Are you sure you want to delete this semester?")) {
+                academicData.semesters.splice(index, 1);
+                saveDataToStorage();
+                renderSemesters();
+                updateDashboard();
+                showToast("Semester deleted successfully!");
+            }
+        }
+
+        // Subject modal functions
+        function openSubjectModal(semesterIndex, subjectIndex = null) {
+            document.getElementById('subjectModal').classList.remove('hidden');
+            document.getElementById('semesterIndex').value = semesterIndex;
+            
+            if (subjectIndex !== null) {
+                const subject = academicData.semesters[semesterIndex].subjects[subjectIndex];
+                document.getElementById('subjectName').value = subject.name;
+                document.getElementById('subjectCredits').value = subject.credits;
+                document.getElementById('subjectGrade').value = subject.grade;
+                document.getElementById('editIndex').value = subjectIndex;
+                document.querySelector('#subjectForm button[type="submit"]').textContent = 'Update Subject';
+            } else {
+                document.getElementById('subjectForm').reset();
+                document.getElementById('editIndex').value = '';
+                document.querySelector('#subjectForm button[type="submit"]').textContent = 'Add Subject';
+            }
+        }
+
+        function closeSubjectModal() {
+            document.getElementById('subjectModal').classList.add('hidden');
+            document.getElementById('subjectForm').reset();
+        }
+
+        // Handle subject form submission
+        document.getElementById('subjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const semesterIndex = parseInt(document.getElementById('semesterIndex').value);
+            const name = document.getElementById('subjectName').value;
+            const credits = parseInt(document.getElementById('subjectCredits').value);
+            const grade = parseInt(document.getElementById('subjectGrade').value);
+            const editIndex = document.getElementById('editIndex').value;
+
+            const subject = { name, credits, grade };
+
+            if (editIndex !== "") {
+                academicData.semesters[semesterIndex].subjects[parseInt(editIndex)] = subject;
+                showToast("Subject updated successfully!");
+            } else {
+                academicData.semesters[semesterIndex].subjects.push(subject);
+                showToast("Subject added successfully!");
+            }
+
+            saveDataToStorage();
+            renderSemesters();
+            updateDashboard();
+            closeSubjectModal();
+        });
+
+        // Target CGPA calculator
+        function calculateTargetPlan() {
+            const targetCGPA = parseFloat(document.getElementById('targetCGPAInput').value);
+            const remainingSemesters = parseInt(document.getElementById('remainingSemesters').value);
+            const creditsPerSemester = parseInt(document.getElementById('creditsPerSemester').value);
+
+            const currentCGPA = calculateCGPA();
+            let currentCredits = 0;
+
+            academicData.semesters.forEach(semester => {
+                semester.subjects.forEach(subject => {
+                    currentCredits += subject.credits;
+                });
+            });
+
+            const remainingCredits = remainingSemesters * creditsPerSemester;
+            const totalCredits = currentCredits + remainingCredits;
+            const requiredPoints = (targetCGPA * totalCredits) - (currentCGPA * currentCredits);
+            const requiredAverage = requiredPoints / remainingCredits;
+
+            const resultDiv = document.getElementById('targetPlanResult');
+            resultDiv.classList.remove('hidden');
+            
+            if (requiredAverage <= 10) {
+                resultDiv.innerHTML = `
+                    <h4 class="font-semibold text-green-800 mb-2">🎯 Target Achievable!</h4>
+                    <div class="space-y-1 text-sm">
+                        <p><strong>Required Average SGPA:</strong> ${requiredAverage.toFixed(2)}</p>
+                        <p><strong>Current CGPA:</strong> ${currentCGPA.toFixed(2)}</p>
+                        <p><strong>Target CGPA:</strong> ${targetCGPA.toFixed(2)}</p>
+                        <p><strong>Remaining Credits:</strong> ${remainingCredits}</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <h4 class="font-semibold text-red-800 mb-2">⚠️ Target Not Achievable</h4>
+                    <div class="space-y-1 text-sm">
+                        <p><strong>Required Average SGPA:</strong> ${requiredAverage.toFixed(2)} (Maximum: 10.00)</p>
+                        <p><strong>Current CGPA:</strong> ${currentCGPA.toFixed(2)}</p>
+                        <p><strong>Consider:</strong> Increasing remaining credits or adjusting target</p>
+                    </div>
+                `;
+            }
+        }
+
+        // What-if analysis
+        function calculateWhatIf() {
+            const whatIfSGPA = parseFloat(document.getElementById('whatIfSGPA').value);
+            const currentCGPA = calculateCGPA();
+            
+            let currentCredits = 0;
+            let currentPoints = 0;
+
+            academicData.semesters.forEach(semester => {
+                semester.subjects.forEach(subject => {
+                    currentCredits += subject.credits;
+                    currentPoints += (subject.credits * subject.grade);
+                });
+            });
+
+            // Assume 20 credits for next semester
+            const nextSemesterCredits = 20;
+            const nextSemesterPoints = whatIfSGPA * nextSemesterCredits;
+            const newTotalCredits = currentCredits + nextSemesterCredits;
+            const newTotalPoints = currentPoints + nextSemesterPoints;
+            const newCGPA = newTotalPoints / newTotalCredits;
+
+            const resultDiv = document.getElementById('whatIfResult');
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = `
+                <h4 class="font-semibold text-green-800 mb-2">📊 Impact Analysis</h4>
+                <div class="space-y-1 text-sm">
+                    <p><strong>Current CGPA:</strong> ${currentCGPA.toFixed(2)}</p>
+                    <p><strong>If you get ${whatIfSGPA.toFixed(2)} SGPA:</strong> ${newCGPA.toFixed(2)} CGPA</p>
+                    <p><strong>Change:</strong> ${(newCGPA - currentCGPA).toFixed(2)} points</p>
+                    <p><strong>Progress towards target:</strong> ${Math.min(100, (newCGPA / academicData.targetCGPA * 100)).toFixed(1)}%</p>
+                </div>
+            `;
+        }
+
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(academicData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `cgpa-data-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("Data exported successfully!");
+        }
+
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        academicData = importedData;
+                        saveDataToStorage();
+                        updateDashboard();
+                        renderSemesters();
+                        updateAnalytics();
+                        applyTheme();
+                        showToast("Data imported successfully!");
+                    } catch (error) {
+                        showToast("Error importing data. Please check the file format.", "error");
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm("Are you sure you want to clear all data? This action cannot be undone.")) {
+                academicData = {
+                    semesters: [],
+                    targetCGPA: 8.00,
+                    darkMode: false
+                };
+                saveDataToStorage();
+                updateDashboard();
+                renderSemesters();
+                updateAnalytics();
+                showToast("All data cleared successfully!");
+            }
+        }
+    </script>
+</body>
+</html>
